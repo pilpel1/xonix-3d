@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>חוסם שטחים 3D</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%2314b8a6'/%3E%3Cpath d='M12 4L19 8v8l-7 4-7-4V8l7-4z' fill='none' stroke='%23042f2e' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M12 12l7-4M12 12v8M12 12L5 8' fill='none' stroke='%23042f2e' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <meta name="description" content="חוסם שטחים 3D — משחק ארקייד תלת-ממדי קלאסי משנות ה-90 בדפדפן ובמובייל" />
@@ -266,6 +266,7 @@
       padding: 0;
       width: 100%;
       height: 100%;
+      height: 100dvh;
       overflow: hidden;
       overscroll-behavior: none;
     }
@@ -276,6 +277,7 @@
       color: var(--foreground, #eaf2f8);
       display: flex;
       flex-direction: column;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
     }
 
     /* Semantic surface helpers with inline fallbacks (never override :root host tokens) */
@@ -373,26 +375,177 @@
       outline-offset: 2px;
     }
 
-    .dpad-btn {
+    /* Main responsive container wrapping arena + mobile controls */
+    .play-shell {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 0%;
+      min-height: 0;
+      width: 100%;
+    }
+
+    /* Sculpted retro handheld Cross D-Pad */
+    .dpad-well {
+      padding: 8px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.05), rgba(0, 0, 0, 0.28) 72%);
+      border: 1px solid var(--card-border, #223549);
+      box-shadow:
+        inset 0 3px 10px rgba(0, 0, 0, 0.38),
+        0 1px 0 rgba(255, 255, 255, 0.07);
+    }
+
+    .dpad-surface {
+      position: relative;
+      width: 216px;
+      height: 184px;
       touch-action: none;
       user-select: none;
       -webkit-user-select: none;
-      box-shadow:
-        inset 0 2px 0 rgba(255, 255, 255, 0.2),
-        inset 0 -3px 0 rgba(0, 0, 0, 0.3),
-        0 3px 8px rgba(0, 0, 0, 0.26);
-      transition: transform 70ms ease, filter 70ms ease, background-color 70ms ease;
+      cursor: pointer;
     }
 
-    .dpad-btn.active,
-    .dpad-btn:active {
-      transform: translateY(2px) scale(0.95);
-      filter: brightness(1.12);
-      background-color: var(--primary, #22b8cf);
-      color: var(--primary-foreground, #062129);
+    .dpad-arm {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.14)), var(--secondary, #1d2f44);
+      color: var(--secondary-foreground, #e2edf7);
+      border: 1px solid var(--border, #2b4057);
       box-shadow:
-        inset 0 2px 4px rgba(0, 0, 0, 0.28),
-        0 1px 2px rgba(0, 0, 0, 0.15);
+        inset 0 2px 0 rgba(255, 255, 255, 0.18),
+        inset 0 -3px 0 rgba(0, 0, 0, 0.34),
+        0 4px 10px rgba(0, 0, 0, 0.28);
+      transition: transform 65ms ease, filter 65ms ease, background 65ms ease, color 65ms ease, box-shadow 65ms ease;
+    }
+
+    .dpad-arm svg {
+      width: 28px;
+      height: 28px;
+      filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
+    }
+
+    .dpad-arm.active {
+      background: var(--primary, #22b8cf);
+      color: var(--primary-foreground, #062129);
+      border-color: rgba(255, 255, 255, 0.38);
+      box-shadow:
+        inset 0 2px 5px rgba(0, 0, 0, 0.24),
+        0 0 14px rgba(34, 184, 207, 0.42);
+    }
+
+    .dpad-up {
+      width: 72px;
+      height: 68px;
+      left: calc(50% - 36px);
+      top: 0;
+      border-radius: 18px 18px 8px 8px;
+    }
+    .dpad-up.active { transform: translateY(2px) scale(0.97); }
+
+    .dpad-down {
+      width: 72px;
+      height: 68px;
+      left: calc(50% - 36px);
+      bottom: 0;
+      border-radius: 8px 8px 18px 18px;
+    }
+    .dpad-down.active { transform: translateY(-2px) scale(0.97); }
+
+    .dpad-left {
+      width: 80px;
+      height: 68px;
+      left: 0;
+      top: calc(50% - 34px);
+      border-radius: 18px 8px 8px 18px;
+    }
+    .dpad-left.active { transform: translateX(2px) scale(0.97); }
+
+    .dpad-right {
+      width: 80px;
+      height: 68px;
+      right: 0;
+      top: calc(50% - 34px);
+      border-radius: 8px 18px 18px 8px;
+    }
+    .dpad-right.active { transform: translateX(-2px) scale(0.97); }
+
+    /* Non-clickable recessed center pivot dimple */
+    .dpad-hub {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      left: calc(50% - 22px);
+      top: calc(50% - 22px);
+      border-radius: 9999px;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 62%, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.5) 75%);
+      border: 1px solid var(--card-border, #223549);
+      box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.52);
+    }
+
+    .dpad-hub::after {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 40% 35%, rgba(255, 255, 255, 0.14), rgba(0, 0, 0, 0.25));
+      opacity: 0.7;
+    }
+
+    .dpad-hint-text {
+      font-size: 0.75rem;
+      line-height: 1;
+      color: var(--muted-foreground, #9ab0c6);
+    }
+
+    .swap-side-btn {
+      display: none;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.35rem 0.65rem;
+      border-radius: 0.625rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      border: 1px solid var(--border, #2b4057);
+      background-color: var(--secondary, #1d2f44);
+      color: var(--secondary-foreground, #e2edf7);
+      cursor: pointer;
+    }
+
+    /* Compact icon legend inside Pause overlay */
+    .pause-icon-legend {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.25rem;
+      padding: 0.625rem 0.25rem;
+      border-top: 1px solid var(--card-border, #223549);
+      border-bottom: 1px solid var(--card-border, #223549);
+    }
+
+    .pause-icon-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.25rem;
+      font-size: 0.6875rem;
+      line-height: 1.15;
+      color: var(--muted-foreground, #9ab0c6);
+      text-align: center;
+    }
+
+    .pause-icon-chip {
+      width: 28px;
+      height: 28px;
+      border-radius: 0.5rem;
+      border: 1px solid var(--border, #2b4057);
+      background-color: var(--secondary, #1d2f44);
+      color: var(--secondary-foreground, #e2edf7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .game-canvas {
@@ -420,6 +573,8 @@
       background-color: var(--card, #142130);
       color: var(--foreground, #eaf2f8);
       border: 1px solid var(--border, #2b4057);
+      max-height: calc(100% - 16px);
+      overflow-y: auto;
       box-shadow:
         0 20px 50px rgba(0, 0, 0, 0.5),
         inset 0 1px 0 rgba(255, 255, 255, 0.12);
@@ -458,9 +613,151 @@
       overflow-y: auto;
     }
 
+    /* Smart compact landscape layout for rotated phones */
+    @media (orientation: landscape) and (max-height: 540px) {
+      #hudHeader {
+        padding: 4px 10px;
+      }
+
+      #hudHeader > div {
+        flex-wrap: nowrap;
+        gap: 0.5rem;
+      }
+
+      #hudHeader .hud-stats-strip {
+        width: auto;
+        flex: 1 1 0%;
+        order: 2;
+        border-top-width: 0;
+        padding-top: 0;
+        justify-content: center;
+        gap: 0.75rem;
+      }
+
+      #hudHeader .hud-controls-row {
+        order: 3;
+      }
+
+      #hudHeader .hud-brand-icon {
+        width: 28px;
+        height: 28px;
+      }
+
+      #hudHeader .hud-brand-icon svg {
+        width: 17px;
+        height: 17px;
+      }
+
+      #hudLevelBtn,
+      #hudHeader .hud-brand-sub {
+        display: none;
+      }
+
+      #hudHeader .hud-controls-row button {
+        height: 28px;
+      }
+
+      #hudHeader .hud-controls-row button.w-8 {
+        width: 28px;
+      }
+
+      .play-shell {
+        flex-direction: row;
+        direction: ltr;
+      }
+
+      .play-shell.pad-left {
+        flex-direction: row-reverse;
+      }
+
+      #stageWrap {
+        height: 100%;
+        flex: 1 1 0%;
+        direction: rtl;
+      }
+
+      .touch-controls-bar {
+        width: 184px;
+        height: 100%;
+        flex-shrink: 0;
+        border-top-width: 0;
+        border-left-width: 1px;
+        border-left-style: solid;
+        border-color: var(--border, #2b4057);
+        justify-content: center;
+        padding: 8px;
+        gap: 10px;
+        direction: rtl;
+      }
+
+      .play-shell.pad-left .touch-controls-bar {
+        border-left-width: 0;
+        border-right-width: 1px;
+        border-right-style: solid;
+      }
+
+      .dpad-well {
+        padding: 6px;
+      }
+
+      .dpad-surface {
+        width: 152px;
+        height: 152px;
+      }
+
+      .dpad-arm svg {
+        width: 23px;
+        height: 23px;
+      }
+
+      .dpad-up, .dpad-down {
+        width: 56px;
+        height: 54px;
+        left: calc(50% - 28px);
+      }
+
+      .dpad-left, .dpad-right {
+        width: 54px;
+        height: 56px;
+        top: calc(50% - 28px);
+      }
+
+      .dpad-hub {
+        width: 36px;
+        height: 36px;
+        left: calc(50% - 18px);
+        top: calc(50% - 18px);
+      }
+
+      .dpad-hint-text {
+        display: none;
+      }
+
+      .swap-side-btn {
+        display: inline-flex;
+      }
+
+      .modal-surface {
+        padding: 12px 16px;
+        max-height: calc(100% - 12px);
+      }
+
+      #overlayLevels .modal-surface {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .level-grid-scroll {
+        flex: 1 1 auto;
+        min-height: 0;
+        max-height: none;
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .timer-urgent { animation: none; }
-      .retro-btn, .dpad-btn { transition: none; }
+      .retro-btn, .dpad-arm { transition: none; }
     }
   </style>
 </head>
@@ -472,7 +769,7 @@
 
       <!-- Start (Right in RTL): Brand + Level -->
       <div class="flex items-center gap-2 min-w-0 shrink-0">
-        <div class="w-8 h-8 rounded-lg ui-primary flex items-center justify-center retro-bevel shrink-0" aria-hidden="true">
+        <div class="hud-brand-icon w-8 h-8 rounded-lg ui-primary flex items-center justify-center retro-bevel shrink-0" aria-hidden="true">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
             <path d="M12 3L20 7.5V16.5L12 21L4 16.5V7.5L12 3Z" />
             <path d="M12 12L20 7.5" />
@@ -482,7 +779,7 @@
         </div>
         <div class="flex flex-col leading-tight min-w-0">
           <span class="text-sm sm:text-base font-bold truncate">חוסם שטחים <bdi class="bidi-num ui-accent-text">3D</bdi></span>
-          <button id="hudLevelBtn" type="button" class="retro-btn text-right text-xs ui-muted ui-hover-fg flex items-center gap-1 cursor-pointer">
+          <button id="hudLevelBtn" type="button" class="hud-brand-sub retro-btn text-right text-xs ui-muted ui-hover-fg flex items-center gap-1 cursor-pointer">
             <span id="hudLevelText">שלב <bdi class="bidi-num">1</bdi></span>
             <span class="hidden sm:inline ui-muted">•</span>
             <span id="hudLevelName" class="hidden sm:inline truncate max-w-[120px]">רחבת הבטון</span>
@@ -491,7 +788,7 @@
       </div>
 
       <!-- End (Left in RTL) on narrow screens jumps neatly beside Brand, on sm+ stays at end -->
-      <div class="flex items-center gap-1 sm:gap-1.5 sm:order-3 shrink-0">
+      <div class="hud-controls-row flex items-center gap-1 sm:gap-1.5 sm:order-3 shrink-0">
         <button id="btnCamera" type="button" title="החלפת זווית מצלמה (C)" aria-label="החלפת זווית מצלמה"
           class="retro-btn h-8 px-2 rounded-lg border ui-border ui-secondary text-xs font-medium flex items-center gap-1 cursor-pointer">
           <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -549,14 +846,14 @@
       </div>
 
       <!-- Center Stats Strip -->
-      <div class="w-full sm:w-auto sm:flex-1 sm:order-2 flex items-center justify-between sm:justify-center gap-3 sm:gap-5 pt-1 sm:pt-0 border-t sm:border-t-0 ui-card-border">
+      <div class="hud-stats-strip w-full sm:w-auto sm:flex-1 sm:order-2 flex items-center justify-between sm:justify-center gap-3 sm:gap-5 pt-1 sm:pt-0 border-t sm:border-t-0 ui-card-border">
 
-        <!-- Progress bar -->
+        <!-- Progress bar (RTL: grows right-to-left; target notch anchored from right edge) -->
         <div class="flex items-center gap-2 flex-1 sm:flex-none sm:w-52 md:w-60 min-w-0">
           <span class="hidden md:inline text-xs ui-muted shrink-0">שטח</span>
           <div class="relative flex-1 h-3.5 rounded-full ui-bg border ui-border overflow-hidden" style="min-width: 76px;" role="progressbar" aria-label="אחוז שטח סגור" aria-valuemin="0" aria-valuemax="100" id="progressBarWrap">
             <div id="progressFill" class="h-full transition-[width] duration-150 ease-out rounded-full" style="width: 0%; background-color: var(--primary, #22b8cf);"></div>
-            <div id="targetNotch" class="absolute top-0 bottom-0 w-0.5" style="left: 75%; background-color: var(--warning, #fbbf24); box-shadow: 0 0 4px var(--warning, #fbbf24);" title="יעד שלב"></div>
+            <div id="targetNotch" class="absolute top-0 bottom-0 w-0.5" style="right: 75%; background-color: var(--warning, #fbbf24); box-shadow: 0 0 4px var(--warning, #fbbf24);" title="יעד שלב"></div>
           </div>
           <span class="text-xs font-semibold shrink-0 bidi-num" id="hudPercent">0% / 75%</span>
         </div>
@@ -583,6 +880,8 @@
     </div>
   </header>
 
+  <!-- Play Shell: stacks vertically in portrait, docks controls to the side in compact landscape -->
+  <div id="playShell" class="play-shell">
   <!-- Main 3D Stage -->
   <main id="stageWrap" class="relative flex-1 min-h-0 w-full overflow-hidden flex items-center justify-center">
     <canvas id="gameCanvas" class="game-canvas" aria-label="זירת המשחק חוסם שטחים תלת-ממדי"></canvas>
@@ -673,6 +972,56 @@
       <div class="modal-surface w-full max-w-xs rounded-2xl p-5 text-center space-y-3">
         <h2 class="text-xl font-bold">המשחק מושהה</h2>
         <p class="text-xs ui-muted" id="pauseMetaText">שלב <bdi class="bidi-num">1</bdi></p>
+        <div class="pause-icon-legend" aria-label="מקרא כפתורי סרגל">
+          <div class="pause-icon-item">
+            <span class="pause-icon-chip" aria-hidden="true">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                <circle cx="12" cy="13" r="4" />
+              </svg>
+            </span>
+            <span>מצלמה</span>
+          </div>
+          <div class="pause-icon-item">
+            <span class="pause-icon-chip" aria-hidden="true">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7" rx="1" />
+                <rect x="14" y="3" width="7" height="7" rx="1" />
+                <rect x="3" y="14" width="7" height="7" rx="1" />
+                <rect x="14" y="14" width="7" height="7" rx="1" />
+              </svg>
+            </span>
+            <span>שלבים</span>
+          </div>
+          <div class="pause-icon-item">
+            <span class="pause-icon-chip" aria-hidden="true">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <rect x="6" y="4" width="4" height="16" rx="1" />
+                <rect x="14" y="4" width="4" height="16" rx="1" />
+              </svg>
+            </span>
+            <span>השהיה</span>
+          </div>
+          <div class="pause-icon-item">
+            <span class="pause-icon-chip" aria-hidden="true">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+              </svg>
+            </span>
+            <span>שמע</span>
+          </div>
+          <div class="pause-icon-item">
+            <span class="pause-icon-chip" aria-hidden="true">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="6" y1="12" x2="10" y2="12" />
+                <line x1="8" y1="10" x2="8" y2="14" />
+                <rect x="2" y="6" width="20" height="12" rx="3" />
+              </svg>
+            </span>
+            <span>מקשי מגע</span>
+          </div>
+        </div>
         <div class="flex flex-col gap-2 pt-1">
           <button id="btnPauseResume" type="button" class="retro-btn retro-bevel w-full py-2.5 rounded-xl ui-primary font-bold text-sm cursor-pointer">המשך משחק</button>
           <button id="btnPauseRestart" type="button" class="retro-btn w-full py-2 rounded-xl border ui-border ui-secondary font-medium text-sm cursor-pointer">התחל שלב מחדש</button>
@@ -757,33 +1106,37 @@
     </section>
   </main>
 
-  <!-- Mobile / Touch D-Pad Bar -->
-  <footer id="touchControlsBar" data-auto="true" class="touch-controls-bar shrink-0 w-full ui-card border-t ui-border px-3 py-1.5 flex-col items-center gap-1 z-20">
-    <div id="dpadGrid" dir="ltr" class="grid grid-cols-3 grid-rows-3 gap-1 items-center justify-items-center" style="touch-action: none;">
-      <div></div>
-      <button type="button" data-dir="up" aria-label="תנועה למעלה" class="dpad-btn w-12 h-12 rounded-xl border ui-border ui-secondary flex items-center justify-center cursor-pointer">
-        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
-      </button>
-      <div></div>
-
-      <button type="button" data-dir="left" aria-label="תנועה שמאלה" class="dpad-btn w-12 h-12 rounded-xl border ui-border ui-secondary flex items-center justify-center cursor-pointer">
-        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-      </button>
-      <button type="button" data-dir="stop" aria-label="עצירה" class="dpad-btn w-12 h-12 rounded-xl border ui-border ui-bg ui-muted flex items-center justify-center cursor-pointer">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
-      </button>
-      <button type="button" data-dir="right" aria-label="תנועה ימינה" class="dpad-btn w-12 h-12 rounded-xl border ui-border ui-secondary flex items-center justify-center cursor-pointer">
-        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
-      </button>
-
-      <div></div>
-      <button type="button" data-dir="down" aria-label="תנועה למטה" class="dpad-btn w-12 h-12 rounded-xl border ui-border ui-secondary flex items-center justify-center cursor-pointer">
-        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-      </button>
-      <div></div>
+  <!-- Mobile / Touch Cross D-Pad Bar -->
+  <footer id="touchControlsBar" data-auto="true" class="touch-controls-bar shrink-0 w-full ui-card border-t ui-border px-3 py-2 flex-col items-center gap-1.5 z-20">
+    <div class="dpad-well">
+      <div id="dpadSurface" class="dpad-surface" dir="ltr" role="group" aria-label="מקשי כיוון">
+        <div class="dpad-arm dpad-up" data-dir="up" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+        </div>
+        <div class="dpad-arm dpad-left" data-dir="left" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </div>
+        <div class="dpad-arm dpad-right" data-dir="right" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+        <div class="dpad-arm dpad-down" data-dir="down" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="dpad-hub" aria-hidden="true"></div>
+      </div>
     </div>
-    <p class="text-xs ui-muted leading-none pb-0.5">אפשר גם להחליק ישירות על המסך</p>
+    <button id="btnSwapSide" type="button" class="swap-side-btn retro-btn" aria-label="החלפת צד מקשי הכיוון">
+      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="17 1 21 5 17 9" />
+        <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+        <polyline points="7 23 3 19 7 15" />
+        <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+      </svg>
+      <span>החלף צד</span>
+    </button>
+    <p class="dpad-hint-text">אפשר גם לגרור על המסך — עוזבים כדי לעצור</p>
   </footer>
+  </div><!-- /#playShell -->
 
   <script>
   (() => {
@@ -1194,14 +1547,15 @@
     function loadSave() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return { bestScore: 0, completed: {} };
+        if (!raw) return { bestScore: 0, completed: {}, padSide: "right" };
         const parsed = JSON.parse(raw);
         return {
           bestScore: Number(parsed.bestScore) || 0,
-          completed: parsed.completed && typeof parsed.completed === "object" ? parsed.completed : {}
+          completed: parsed.completed && typeof parsed.completed === "object" ? parsed.completed : {},
+          padSide: parsed.padSide === "left" ? "left" : "right"
         };
       } catch {
-        return { bestScore: 0, completed: {} };
+        return { bestScore: 0, completed: {}, padSide: "right" };
       }
     }
 
@@ -1501,11 +1855,11 @@
       shield: false,
       tiltX: 0,
       tiltY: 0,
-      rotorAngle: 0,
-      swipeGlide: false
+      rotorAngle: 0
     };
 
     const heldDirs = []; // stack of {dx, dy, src}
+    let swipeState = null; // {id, anchorX, anchorY, curX, curY, active, dx, dy}
     let trail = []; // array of {c, r}
     let fuseSparks = []; // array of {trailIndex, frac, speed}
     let pitEnemies = [];
@@ -1556,7 +1910,7 @@
       progressFill.style.width = `${fillRatio.toFixed(1)}%`;
       progressFill.style.backgroundColor = claimedPercent >= levelCfg.target ? "var(--success, #34d399)" : "var(--primary, #22b8cf)";
       progressBarWrap.setAttribute("aria-valuenow", String(pctInt));
-      targetNotch.style.left = `${levelCfg.target}%`;
+      targetNotch.style.right = `${levelCfg.target}%`;
 
       hudTimer.textContent = formatTime(timeLeft);
       if (mode === "playing" && timeLeft <= 15 && timeLeft > 0) {
@@ -1669,8 +2023,8 @@
       player.stepFrac = 0;
       player.renderX = player.cellX + 0.5;
       player.renderY = player.cellY + 0.5;
-      player.swipeGlide = false;
       heldDirs.length = 0;
+      swipeState = null;
       clearActiveDpadHighlight();
     }
 
@@ -2070,11 +2424,10 @@
       return { dx: 0, dy: 0 };
     }
 
-    function queueDirection(dx, dy, fromSwipe = false) {
+    function queueDirection(dx, dy) {
       if (mode !== "playing") return;
       Sound.unlock();
       if (dx === 0 && dy === 0) {
-        player.swipeGlide = false;
         if (trail.length === 0) {
           player.dirX = 0;
           player.dirY = 0;
@@ -2089,7 +2442,6 @@
       }
       player.nextDirX = dx;
       player.nextDirY = dy;
-      if (fromSwipe) player.swipeGlide = true;
       if (player.dirX === 0 && player.dirY === 0) {
         player.dirX = dx;
         player.dirY = dy;
@@ -2103,7 +2455,7 @@
       const idx = heldDirs.findIndex(d => d.src === src);
       if (idx !== -1) heldDirs.splice(idx, 1);
       heldDirs.push({ dx, dy, src });
-      queueDirection(dx, dy, false);
+      queueDirection(dx, dy);
     }
 
     function removeHeldDir(src) {
@@ -2111,7 +2463,7 @@
       if (idx !== -1) heldDirs.splice(idx, 1);
       if (heldDirs.length > 0 && mode === "playing") {
         const last = heldDirs[heldDirs.length - 1];
-        queueDirection(last.dx, last.dy, false);
+        queueDirection(last.dx, last.dy);
       }
     }
 
@@ -2120,6 +2472,13 @@
       updateProjection();
       updateHUD();
       showToast(`מצלמה: ${CAMERAS[camIndex].label}`, 1.2);
+    }
+
+    function toggleMute() {
+      const next = !Sound.isMuted();
+      Sound.setMuted(next);
+      updateHUD();
+      showToast(next ? "שמע מושתק" : "שמע פעיל", 1.2);
     }
 
     window.addEventListener("keydown", (e) => {
@@ -2134,8 +2493,7 @@
         return;
       }
       if (e.code === "KeyM" && !e.repeat) {
-        Sound.setMuted(!Sound.isMuted());
-        updateHUD();
+        toggleMute();
         return;
       }
       if ((e.code === "KeyP" || e.code === "Escape") && !e.repeat) {
@@ -2178,7 +2536,6 @@
       else if (e.code === "ArrowRight" || e.code === "KeyD") vec = { dx: 1, dy: 0 };
 
       if (vec) {
-        player.swipeGlide = false;
         pushHeldDir(vec.dx, vec.dy, e.code);
       }
     }, { passive: false });
@@ -2192,86 +2549,109 @@
 
     window.addEventListener("blur", () => {
       heldDirs.length = 0;
+      swipeState = null;
       clearActiveDpadHighlight();
     });
 
-    // Touch / Pointer Swipe on Canvas
-    let swipeStart = null;
+    // Touch / Pointer Swipe on Canvas — behaves like holding & releasing Arrow keys
     canvas.addEventListener("pointerdown", (e) => {
       if (mode !== "playing") return;
       Sound.unlock();
-      swipeStart = { id: e.pointerId, x: e.clientX, y: e.clientY, triggered: false };
+      swipeState = {
+        id: e.pointerId,
+        anchorX: e.clientX,
+        anchorY: e.clientY,
+        curX: e.clientX,
+        curY: e.clientY,
+        active: false,
+        dx: 0,
+        dy: 0
+      };
       canvas.setPointerCapture?.(e.pointerId);
     });
 
     canvas.addEventListener("pointermove", (e) => {
-      if (!swipeStart || e.pointerId !== swipeStart.id || mode !== "playing") return;
-      const dx = e.clientX - swipeStart.x;
-      const dy = e.clientY - swipeStart.y;
-      if (Math.hypot(dx, dy) >= 18) {
-        swipeStart.triggered = true;
+      if (!swipeState || e.pointerId !== swipeState.id || mode !== "playing") return;
+      swipeState.curX = e.clientX;
+      swipeState.curY = e.clientY;
+      const dx = e.clientX - swipeState.anchorX;
+      const dy = e.clientY - swipeState.anchorY;
+      if (Math.hypot(dx, dy) >= 16) {
+        let ndx = 0, ndy = 0;
         if (Math.abs(dx) > Math.abs(dy)) {
-          queueDirection(dx > 0 ? 1 : -1, 0, true);
+          ndx = dx > 0 ? 1 : -1;
         } else {
-          queueDirection(0, dy > 0 ? 1 : -1, true);
+          ndy = dy > 0 ? 1 : -1;
         }
-        swipeStart.x = e.clientX;
-        swipeStart.y = e.clientY;
+        swipeState.active = true;
+        swipeState.dx = ndx;
+        swipeState.dy = ndy;
+        swipeState.anchorX = e.clientX;
+        swipeState.anchorY = e.clientY;
+        pushHeldDir(ndx, ndy, "swipe");
       }
     });
 
     function endSwipe(e) {
-      if (!swipeStart || e.pointerId !== swipeStart.id) return;
-      if (!swipeStart.triggered && mode === "playing" && trail.length === 0) {
-        // Quick tap stops safe-land gliding
-        queueDirection(0, 0, false);
+      if (!swipeState || e.pointerId !== swipeState.id) return;
+      const wasActive = swipeState.active;
+      swipeState = null;
+      removeHeldDir("swipe");
+      if (!wasActive && mode === "playing" && trail.length === 0) {
+        queueDirection(0, 0);
       }
-      swipeStart = null;
     }
     canvas.addEventListener("pointerup", endSwipe);
     canvas.addEventListener("pointercancel", endSwipe);
 
-    // Tactile D-Pad with pointer slide support
-    const dpadGrid = document.getElementById("dpadGrid");
-    const dpadButtons = Array.from(dpadGrid.querySelectorAll("[data-dir]"));
+    // Sculpted Cross D-Pad with gap-free continuous sector touch tracking
+    const dpadSurface = document.getElementById("dpadSurface");
+    const dpadArms = Array.from(dpadSurface.querySelectorAll("[data-dir]"));
     let activeDpadDir = null;
 
     function clearActiveDpadHighlight() {
-      dpadButtons.forEach(b => b.classList.remove("active"));
+      dpadArms.forEach(b => b.classList.remove("active"));
       activeDpadDir = null;
     }
 
     function activateDpadDir(dirName) {
       if (dirName === activeDpadDir) return;
       clearActiveDpadHighlight();
-      if (!dirName) return;
-      activeDpadDir = dirName;
-      const btn = dpadButtons.find(b => b.dataset.dir === dirName);
-      if (btn) btn.classList.add("active");
-      if (dirName === "stop") {
+      if (!dirName) {
         removeHeldDir("dpad");
-        queueDirection(0, 0, false);
-      } else {
-        const v = dirToVec(dirName);
-        player.swipeGlide = false;
-        pushHeldDir(v.dx, v.dy, "dpad");
+        return;
       }
+      activeDpadDir = dirName;
+      const arm = dpadArms.find(b => b.dataset.dir === dirName);
+      if (arm) arm.classList.add("active");
+      try { navigator.vibrate?.(6); } catch {}
+      const v = dirToVec(dirName);
+      pushHeldDir(v.dx, v.dy, "dpad");
+    }
+
+    function resolveDpadDir(clientX, clientY) {
+      const rect = dpadSurface.getBoundingClientRect();
+      const dx = clientX - (rect.left + rect.width * 0.5);
+      const dy = clientY - (rect.top + rect.height * 0.5);
+      if (Math.hypot(dx, dy) < 12) return null;
+      if (Math.abs(dx) >= Math.abs(dy)) return dx > 0 ? "right" : "left";
+      return dy > 0 ? "down" : "up";
     }
 
     let dpadPointerId = null;
-    dpadGrid.addEventListener("pointerdown", (e) => {
+    dpadSurface.addEventListener("pointerdown", (e) => {
       e.preventDefault();
       Sound.unlock();
       dpadPointerId = e.pointerId;
-      dpadGrid.setPointerCapture?.(e.pointerId);
-      const target = document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-dir]");
-      if (target) activateDpadDir(target.dataset.dir);
+      dpadSurface.setPointerCapture?.(e.pointerId);
+      const dir = resolveDpadDir(e.clientX, e.clientY);
+      if (dir) activateDpadDir(dir);
     });
 
-    dpadGrid.addEventListener("pointermove", (e) => {
+    dpadSurface.addEventListener("pointermove", (e) => {
       if (dpadPointerId !== e.pointerId) return;
-      const target = document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-dir]");
-      if (target) activateDpadDir(target.dataset.dir);
+      const dir = resolveDpadDir(e.clientX, e.clientY);
+      if (dir) activateDpadDir(dir);
     });
 
     function releaseDpad(e) {
@@ -2280,8 +2660,23 @@
       removeHeldDir("dpad");
       clearActiveDpadHighlight();
     }
-    dpadGrid.addEventListener("pointerup", releaseDpad);
-    dpadGrid.addEventListener("pointercancel", releaseDpad);
+    dpadSurface.addEventListener("pointerup", releaseDpad);
+    dpadSurface.addEventListener("pointercancel", releaseDpad);
+
+    // Landscape D-Pad Side Switcher (right/left thumb)
+    const playShell = document.getElementById("playShell");
+    function applyPadSide() {
+      playShell.classList.toggle("pad-left", saveData.padSide === "left");
+    }
+    applyPadSide();
+
+    document.getElementById("btnSwapSide").addEventListener("click", () => {
+      saveData.padSide = saveData.padSide === "left" ? "right" : "left";
+      writeSave(saveData);
+      applyPadSide();
+      showToast(saveData.padSide === "left" ? "מקשי כיוון הועברו לשמאל" : "מקשי כיוון הועברו לימין", 1.2);
+      requestAnimationFrame(resizeStage);
+    });
 
     // HUD Buttons
     document.getElementById("btnStartPlay").addEventListener("click", () => startGame(1));
@@ -2298,21 +2693,17 @@
     document.getElementById("btnClearLevels").addEventListener("click", openLevelsModal);
     document.getElementById("btnRetry").addEventListener("click", () => startGame(currentLevelNum));
     document.getElementById("btnGoLevels").addEventListener("click", openLevelsModal);
-
-    document.getElementById("btnMute").addEventListener("click", () => {
-      Sound.setMuted(!Sound.isMuted());
-      updateHUD();
-    });
+    document.getElementById("btnMute").addEventListener("click", toggleMute);
 
     document.getElementById("btnPadToggle").addEventListener("click", () => {
       const auto = touchControlsBar.dataset.auto === "true";
       const currentlyShown = window.getComputedStyle(touchControlsBar).display !== "none";
+      const showNext = !currentlyShown;
       if (auto) {
         touchControlsBar.dataset.auto = "false";
-        touchControlsBar.dataset.forced = currentlyShown ? "false" : "true";
-      } else {
-        touchControlsBar.dataset.forced = currentlyShown ? "false" : "true";
       }
+      touchControlsBar.dataset.forced = showNext ? "true" : "false";
+      showToast(showNext ? "מקשי מגע הוצגו" : "מקשי מגע הוסתרו", 1.2);
       requestAnimationFrame(resizeStage);
     });
 
@@ -2335,6 +2726,8 @@
 
     const resizeObserver = new ResizeObserver(resizeStage);
     resizeObserver.observe(stageWrap);
+    window.addEventListener("orientationchange", () => setTimeout(resizeStage, 120));
+    window.addEventListener("resize", () => requestAnimationFrame(resizeStage));
     window.addEventListener("themechange", () => {
       terrainDirty = true;
     });
@@ -2410,8 +2803,15 @@
           } else if (isSafeCell(landedVal) && trail.length > 0) {
             commitTrailAndFill();
             if (mode !== "playing") return;
-            // After landing, stop cleanly unless actively holding a direction or swiping
-            if (heldDirs.length === 0 && !player.swipeGlide) {
+            // Auto-brake swipe on safe landing so the hovercraft stops cleanly on islands/borders
+            const swipeIdx = heldDirs.findIndex(d => d.src === "swipe");
+            if (swipeIdx !== -1) heldDirs.splice(swipeIdx, 1);
+            if (swipeState && swipeState.active) {
+              swipeState.anchorX = swipeState.curX;
+              swipeState.anchorY = swipeState.curY;
+              swipeState.active = false;
+            }
+            if (heldDirs.length === 0) {
               player.dirX = 0;
               player.dirY = 0;
               player.nextDirX = 0;
@@ -2423,7 +2823,7 @@
 
           // Decide next direction at cell center
           const nowInPit = trail.length > 0;
-          if (!nowInPit && heldDirs.length === 0 && !player.swipeGlide) {
+          if (!nowInPit && heldDirs.length === 0) {
             player.dirX = 0;
             player.dirY = 0;
             player.nextDirX = 0;
@@ -2454,7 +2854,6 @@
           if (nextC < 0 || nextC >= COLS || nextR < 0 || nextR >= ROWS) {
             player.dirX = 0;
             player.dirY = 0;
-            player.swipeGlide = false;
             player.stepFrac = 0;
             break;
           }
@@ -3417,6 +3816,34 @@
       }
 
       ctx.restore();
+
+      // Subtle directional thumb-drag indicator while actively swiping on canvas
+      if (swipeState && swipeState.active && mode === "playing") {
+        const rect = canvas.getBoundingClientRect();
+        const ax = swipeState.anchorX - rect.left;
+        const ay = swipeState.anchorY - rect.top;
+        const ang = Math.atan2(swipeState.dy, swipeState.dx);
+
+        ctx.save();
+        ctx.translate(ax, ay);
+        ctx.fillStyle = "rgba(34, 184, 207, 0.14)";
+        ctx.strokeStyle = "rgba(125, 211, 252, 0.52)";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(0, 0, 22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.rotate(ang);
+        ctx.fillStyle = "rgba(224, 242, 254, 0.85)";
+        ctx.beginPath();
+        ctx.moveTo(15, 0);
+        ctx.lineTo(5, -7);
+        ctx.lineTo(5, 7);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
     }
 
     // Main Loop
